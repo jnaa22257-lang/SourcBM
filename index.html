@@ -1,592 +1,1168 @@
+
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="X-Frame-Options" content="DENY">
-  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-  <title>Khmer Engineering Hub</title>
+<html lang="en-KH">
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
+<title>BioMedia</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+<link rel="stylesheet" href="https://www.w3schools.com/lib/w3-theme-blue-grey.css">
+<link rel='stylesheet' href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700'>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html, body, h1, h2, h3, h4, h5 { font-family: "Open Sans", sans-serif; margin: 0; }
 
-    body {
-      background: #07111f;
-      color: white;
-      overflow-x: hidden;
-    }
+/* ===== AUTH ===== */
+#auth-overlay {
+  position:fixed; inset:0;
+  background:linear-gradient(135deg,#263238 0%,#37474f 55%,#546e7a 100%);
+  z-index:9999; display:flex; align-items:center; justify-content:center;
+}
+.auth-box {
+  background:#fff; border-radius:14px;
+  box-shadow:0 12px 50px rgba(0,0,0,0.4);
+  width:100%; max-width:400px; padding:36px 32px 24px;
+  animation:slideUp 0.4s ease;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.auth-logo { text-align:center; font-size:2rem; font-weight:700; color:#37474f; letter-spacing:2px; margin-bottom:4px; }
+.auth-logo span { color:#26a69a; }
+.auth-subtitle { text-align:center; color:#90a4ae; font-size:0.82rem; margin-bottom:22px; }
+.auth-tabs { display:flex; border-radius:8px; overflow:hidden; border:2px solid #eceff1; margin-bottom:20px; }
+.auth-tab { flex:1; padding:10px; border:none; background:#eceff1; color:#607d8b; font-size:0.95rem; cursor:pointer; font-family:"Open Sans",sans-serif; transition:all 0.2s; }
+.auth-tab.active { background:#37474f; color:#fff; font-weight:600; }
+.auth-form { display:none; }
+.auth-form.active { display:block; }
+.auth-input { width:100%; padding:11px 14px; border:1.5px solid #cfd8dc; border-radius:7px; font-size:0.92rem; font-family:"Open Sans",sans-serif; color:#37474f; margin-bottom:12px; outline:none; transition:border 0.2s; }
+.auth-input:focus { border-color:#26a69a; }
+.auth-btn { width:100%; padding:12px; background:#37474f; color:#fff; border:none; border-radius:7px; font-size:1rem; font-family:"Open Sans",sans-serif; font-weight:600; cursor:pointer; letter-spacing:1px; transition:background 0.2s; margin-top:4px; }
+.auth-btn:hover { background:#26a69a; }
+.auth-error { color:#e53935; font-size:0.8rem; margin-bottom:8px; min-height:16px; text-align:center; }
+.demo-hint { background:#e8f5e9; border-radius:6px; padding:8px 12px; font-size:0.76rem; color:#388e3c; margin-top:12px; text-align:center; }
+.auth-footer { text-align:center; color:#b0bec5; font-size:0.76rem; margin-top:14px; }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      backdrop-filter: blur(12px);
-      background: rgba(7, 17, 31, 0.9);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
+/* ===== MAIN ===== */
+#main-site { display:none; }
 
-    nav {
-      max-width: 1200px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px;
-    }
+/* ===== UPLOAD MODAL ===== */
+#upload-modal {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.6); z-index:8500;
+  align-items:center; justify-content:center;
+}
+#upload-modal.open { display:flex; }
+.upload-modal-box {
+  background:#fff; border-radius:14px;
+  box-shadow:0 8px 40px rgba(0,0,0,0.35);
+  width:100%; max-width:460px; padding:28px 28px 22px;
+  animation:slideUp 0.3s ease; position:relative;
+}
+.upload-modal-box h3 { color:#37474f; font-size:1.1rem; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+.umodal-close { position:absolute; top:14px; right:16px; background:none; border:none; font-size:1.2rem; color:#90a4ae; cursor:pointer; }
+.umodal-close:hover { color:#e53935; }
+.form-label { font-size:0.8rem; color:#546e7a; font-weight:600; margin-bottom:5px; display:block; text-transform:uppercase; letter-spacing:.5px; }
+.form-input { width:100%; padding:10px 12px; border:1.5px solid #cfd8dc; border-radius:7px; font-size:0.92rem; font-family:"Open Sans",sans-serif; color:#37474f; margin-bottom:14px; outline:none; transition:border 0.2s; }
+.form-input:focus { border-color:#26a69a; }
+.privacy-row { display:flex; gap:10px; margin-bottom:16px; }
+.privacy-btn {
+  flex:1; padding:10px 8px; border:2px solid #cfd8dc; border-radius:8px;
+  background:#fff; cursor:pointer; font-family:"Open Sans",sans-serif;
+  font-size:0.82rem; color:#607d8b; transition:all 0.2s;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.privacy-btn i { font-size:1.3rem; }
+.privacy-btn.selected { border-color:#26a69a; background:#e0f2f1; color:#00796b; font-weight:600; }
+.privacy-btn.selected-private { border-color:#ef5350; background:#ffebee; color:#c62828; font-weight:600; }
+.privacy-btn.selected-unlisted { border-color:#ffa726; background:#fff3e0; color:#e65100; font-weight:600; }
+.umodal-save-btn { width:100%; padding:12px; background:#37474f; color:#fff; border:none; border-radius:8px; font-size:0.95rem; font-family:"Open Sans",sans-serif; font-weight:600; cursor:pointer; transition:background 0.2s; }
+.umodal-save-btn:hover { background:#26a69a; }
 
-    .logo {
-      font-size: 28px;
-      font-weight: bold;
-      color: #42d9ff;
-    }
+/* ===== VIDEO MODAL ===== */
+#video-modal {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.92); z-index:8000;
+  align-items:center; justify-content:flex-start;
+  flex-direction:column; padding-top:40px;
+}
+#video-modal.open { display:flex; }
+#modal-video {
+  max-width:86vw; max-height:62vh;
+  border-radius:10px; background:#000;
+  box-shadow:0 0 60px rgba(0,0,0,0.9);
+}
+.modal-top-bar {
+  width:86vw; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;
+}
+.modal-video-title-text { color:#fff; font-size:1.05rem; font-weight:700; flex:1; }
+.modal-close-btn {
+  background:rgba(255,255,255,0.15); border:none; color:#fff;
+  font-size:1.2rem; width:38px; height:38px; border-radius:50%;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:background 0.2s; flex-shrink:0; margin-left:12px;
+}
+.modal-close-btn:hover { background:rgba(255,255,255,0.28); }
+.modal-meta-bar {
+  width:86vw; display:flex; align-items:center; gap:16px;
+  margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12);
+}
+.modal-meta-bar span { color:rgba(255,255,255,0.65); font-size:0.82rem; display:flex; align-items:center; gap:5px; }
+.privacy-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;
+}
+.pill-public { background:#1b5e20; color:#a5d6a7; }
+.pill-private { background:#b71c1c; color:#ffcdd2; }
+.pill-unlisted { background:#e65100; color:#ffe0b2; }
 
-    nav ul {
-      display: flex;
-      gap: 25px;
-      list-style: none;
-    }
+/* ===== CONTENTS ===== */
+.video-grid { display:flex; flex-direction:column; gap:6px; padding:8px 0 4px; }
 
-    nav ul li a {
-      color: #d1d5db;
-      text-decoration: none;
-      transition: 0.3s;
-    }
+/* Each row: number + thumbnail + info */
+.video-thumb {
+  display:flex; align-items:center; gap:9px;
+  background:#fff; border:1px solid #eceff1; border-radius:10px;
+  padding:7px 8px 7px 7px; cursor:pointer;
+  transition:box-shadow 0.18s, border-color 0.18s;
+  position:relative;
+}
+.video-thumb:hover { box-shadow:0 3px 14px rgba(0,0,0,0.12); border-color:#b2dfdb; }
 
-    nav ul li a:hover {
-      color: #42d9ff;
-    }
+/* Number badge */
+.vthumb-num {
+  width:22px; min-width:22px; height:22px; border-radius:50%;
+  background:#eceff1; color:#607d8b; font-size:0.68rem; font-weight:700;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.video-thumb:hover .vthumb-num { background:#26a69a; color:#fff; }
 
-    .btn {
-      background: #42d9ff;
-      color: black;
-      padding: 12px 22px;
-      border-radius: 14px;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.3s;
-    }
+/* Thumbnail video box */
+.vthumb-video-wrap {
+  position:relative; width:90px; min-width:90px; border-radius:7px;
+  overflow:hidden; background:#263238; flex-shrink:0;
+}
+.vthumb-video-wrap video { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; pointer-events:none; }
 
-    .btn:hover {
-      transform: translateY(-2px);
-      background: #7ce7ff;
-    }
+.vplay-overlay {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,0.28); transition:background 0.18s;
+}
+.video-thumb:hover .vplay-overlay { background:rgba(0,0,0,0.5); }
+.vplay-overlay i { color:#fff; font-size:1.1rem; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6)); }
 
-    .hero {
-      max-width: 1200px;
-      margin: auto;
-      min-height: 90vh;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px,1fr));
-      gap: 50px;
-      align-items: center;
-      padding: 80px 20px;
-    }
+/* Privacy badge inside thumbnail */
+.vthumb-privacy {
+  position:absolute; bottom:3px; left:3px;
+  padding:1px 5px; border-radius:6px; font-size:0.58rem; font-weight:700;
+  display:flex; align-items:center; gap:2px;
+}
+.vthumb-privacy.pub { background:rgba(27,94,32,0.9); color:#a5d6a7; }
+.vthumb-privacy.priv { background:rgba(183,28,28,0.9); color:#ffcdd2; }
+.vthumb-privacy.unlist { background:rgba(230,81,0,0.9); color:#ffe0b2; }
 
-    .hero h1 {
-      font-size: 64px;
-      line-height: 1.1;
-      margin-bottom: 25px;
-    }
+/* Info section — title + meta */
+.vthumb-info { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; }
+.vthumb-title { color:#37474f; font-size:0.78rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }
+.vthumb-meta { color:#90a4ae; font-size:0.63rem; display:flex; align-items:center; gap:5px; }
 
-    .hero h1 span {
-      color: #42d9ff;
-    }
+/* Action buttons */
+.vthumb-actions {
+  display:flex; flex-direction:column; gap:4px;
+  opacity:0; transition:opacity 0.18s; flex-shrink:0;
+}
+.video-thumb:hover .vthumb-actions { opacity:1; }
+.vact-btn {
+  width:24px; height:24px; border-radius:50%; border:none;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:0.6rem; color:#fff; transition:transform 0.15s;
+}
+.vact-btn:hover { transform:scale(1.15); }
+.vact-edit { background:rgba(33,150,243,0.85); }
+.vact-delete { background:rgba(198,40,40,0.85); }
+.upload-zone {
+  border:2px dashed #90a4ae; border-radius:10px; padding:16px 10px;
+  text-align:center; cursor:pointer; color:#607d8b; font-size:0.82rem;
+  transition:border-color 0.2s, background 0.2s; margin:6px 0 0;
+}
+.upload-zone:hover, .upload-zone.drag-over { border-color:#26a69a; background:#e0f2f1; color:#26a69a; }
+.upload-zone i { font-size:1.7rem; display:block; margin-bottom:5px; }
+#video-file-input { display:none; }
+.no-videos-msg { color:#b0bec5; font-size:0.8rem; text-align:center; padding:14px 0; }
+.no-videos-msg i { display:block; font-size:1.8rem; margin-bottom:6px; opacity:0.3; }
+.filter-row { display:flex; gap:5px; margin:8px 0 4px; flex-wrap:wrap; }
+.filter-chip {
+  padding:3px 10px; border-radius:14px; font-size:0.72rem; cursor:pointer;
+  border:1.5px solid #cfd8dc; background:#fff; color:#607d8b;
+  font-family:"Open Sans",sans-serif; transition:all 0.15s;
+}
+.filter-chip.active { background:#37474f; color:#fff; border-color:#37474f; }
+#edit-modal {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.55); z-index:8600;
+  align-items:center; justify-content:center;
+}
+#edit-modal.open { display:flex; }
 
-    .hero p {
-      color: #b4b9c3;
-      line-height: 1.8;
-      margin-bottom: 35px;
-      font-size: 18px;
-    }
+/* ===== ANALYTICS PANEL ===== */
+#analytics-modal {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.65); z-index:8700;
+  align-items:center; justify-content:center;
+  padding:20px;
+}
+#analytics-modal.open { display:flex; }
+.analytics-box {
+  background:#fff; border-radius:16px;
+  box-shadow:0 16px 60px rgba(0,0,0,0.4);
+  width:100%; max-width:680px;
+  max-height:90vh; overflow-y:auto;
+  animation:slideUp 0.35s ease; position:relative;
+  padding:28px 28px 24px;
+}
+.analytics-box h3 {
+  color:#37474f; font-size:1.1rem; margin-bottom:20px;
+  display:flex; align-items:center; gap:8px;
+  border-bottom:2px solid #eceff1; padding-bottom:12px;
+}
+.analytics-close {
+  position:absolute; top:14px; right:16px; background:none; border:none;
+  font-size:1.2rem; color:#90a4ae; cursor:pointer;
+}
+.analytics-close:hover { color:#e53935; }
 
-    .hero-buttons {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
+/* Stat cards row */
+.stat-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+.stat-card {
+  border-radius:10px; padding:12px 10px;
+  text-align:center;
+}
+.stat-card .sc-label { font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+.stat-card .sc-val { font-size:1.6rem; font-weight:700; line-height:1; }
+.stat-card .sc-sub { font-size:0.65rem; margin-top:3px; opacity:0.75; }
 
-    .secondary-btn {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.2);
-      color: white;
-    }
+.sc-total { background:#e8eaf6; }
+.sc-total .sc-label { color:#5c6bc0; }
+.sc-total .sc-val { color:#3949ab; }
 
-    .dashboard {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 30px;
-      border-radius: 30px;
-      backdrop-filter: blur(15px);
-      box-shadow: 0 0 40px rgba(0,0,0,0.4);
-    }
+.sc-public { background:#e8f5e9; }
+.sc-public .sc-label { color:#388e3c; }
+.sc-public .sc-val { color:#1b5e20; }
 
-    .search-box {
-      background: #111c2d;
-      padding: 18px;
-      border-radius: 18px;
-      margin-bottom: 25px;
-      color: #a0aec0;
-    }
+.sc-private { background:#ffebee; }
+.sc-private .sc-label { color:#e53935; }
+.sc-private .sc-val { color:#b71c1c; }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2,1fr);
-      gap: 15px;
-      margin-bottom: 25px;
-    }
+.sc-unlisted { background:#fff3e0; }
+.sc-unlisted .sc-label { color:#fb8c00; }
+.sc-unlisted .sc-val { color:#e65100; }
 
-    .stat-card {
-      background: rgba(255,255,255,0.05);
-      padding: 20px;
-      border-radius: 18px;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
+/* Section heading */
+.an-section { margin-bottom:18px; }
+.an-section-title { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#546e7a; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.an-section-title i { color:#26a69a; }
 
-    .stat-card h3 {
-      color: #42d9ff;
-      font-size: 28px;
-      margin-bottom: 8px;
-    }
+/* Bar chart */
+.bar-group { margin-bottom:9px; }
+.bar-label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; }
+.bar-lname { font-size:0.78rem; color:#37474f; font-weight:600; display:flex; align-items:center; gap:5px; }
+.bar-lcount { font-size:0.72rem; color:#607d8b; }
+.bar-track { background:#eceff1; border-radius:6px; height:8px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:6px; transition:width 0.6s ease; }
+.bar-fill.pub { background:linear-gradient(90deg,#43a047,#26a69a); }
+.bar-fill.priv { background:linear-gradient(90deg,#e53935,#c62828); }
+.bar-fill.unlist { background:linear-gradient(90deg,#ffa726,#f57c00); }
 
-    .feature-section {
-      max-width: 1200px;
-      margin: auto;
-      padding: 80px 20px;
-    }
+/* Donut chart */
+.donut-wrap { display:flex; align-items:center; gap:20px; }
+.donut-legend { flex:1; }
+.donut-legend-item { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:0.78rem; }
+.donut-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
 
-    .section-title {
-      text-align: center;
-      margin-bottom: 60px;
-    }
+/* Private video list */
+.priv-video-list { display:flex; flex-direction:column; gap:7px; }
+.priv-video-item {
+  display:flex; align-items:center; gap:10px;
+  background:#fff5f5; border:1px solid #ffcdd2; border-radius:8px;
+  padding:8px 10px;
+}
+.priv-video-item.unlist { background:#fff8f0; border-color:#ffe0b2; }
+.priv-icon { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; flex-shrink:0; }
+.priv-icon.priv { background:#ffebee; color:#c62828; }
+.priv-icon.unlist { background:#fff3e0; color:#e65100; }
+.priv-info { flex:1; min-width:0; }
+.priv-title { font-size:0.8rem; font-weight:600; color:#37474f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.priv-meta { font-size:0.68rem; color:#90a4ae; margin-top:1px; }
+.priv-views { font-size:0.72rem; color:#607d8b; display:flex; align-items:center; gap:3px; flex-shrink:0; }
 
-    .section-title h2 {
-      font-size: 48px;
-      margin-bottom: 15px;
-    }
+/* Views leaderboard */
+.views-list { display:flex; flex-direction:column; gap:6px; }
+.views-item { display:flex; align-items:center; gap:8px; }
+.rank-badge { width:20px; font-size:0.65rem; font-weight:700; color:#90a4ae; text-align:center; flex-shrink:0; }
+.rank-badge.top { color:#ffa000; }
+.views-bar-track { flex:1; background:#eceff1; border-radius:4px; height:7px; overflow:hidden; }
+.views-bar-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,#26a69a,#00897b); }
+.views-count { font-size:0.7rem; color:#607d8b; min-width:32px; text-align:right; flex-shrink:0; }
+.views-vtitle { font-size:0.72rem; color:#37474f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px; }
 
-    .section-title p {
-      color: #9ca3af;
-      max-width: 700px;
-      margin: auto;
-    }
+/* No data state */
+.an-empty { text-align:center; padding:24px 0; color:#b0bec5; }
+.an-empty i { font-size:2.5rem; display:block; margin-bottom:8px; opacity:0.3; }
+.an-empty p { font-size:0.82rem; }
 
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
-      gap: 25px;
-    }
+/* Analytics trigger button */
+.analytics-trigger {
+  display:inline-flex; align-items:center; gap:6px;
+  margin-top:8px; width:100%; padding:9px 12px;
+  background:#e8f5e9; border:1.5px solid #a5d6a7; border-radius:8px;
+  color:#2e7d32; font-size:0.8rem; font-weight:600; cursor:pointer;
+  font-family:"Open Sans",sans-serif; transition:all 0.2s;
+  justify-content:center;
+}
+.analytics-trigger:hover { background:#c8e6c9; border-color:#66bb6a; }
 
-    .feature-card {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 35px;
-      border-radius: 28px;
-      transition: 0.3s;
-    }
-
-    .feature-card:hover {
-      transform: translateY(-8px);
-      border-color: #42d9ff;
-    }
-
-    .feature-icon {
-      font-size: 48px;
-      margin-bottom: 20px;
-    }
-
-    .feature-card h3 {
-      margin-bottom: 15px;
-      font-size: 24px;
-    }
-
-    .feature-card p {
-      color: #a0aec0;
-      line-height: 1.7;
-    }
-
-    .categories {
-      background: rgba(255,255,255,0.03);
-      border-top: 1px solid rgba(255,255,255,0.05);
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-
-    .category-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
-      gap: 25px;
-    }
-
-    .category-card {
-      background: #0f172a;
-      padding: 30px;
-      border-radius: 28px;
-      border: 1px solid rgba(255,255,255,0.08);
-      transition: 0.3s;
-    }
-
-    .category-card:hover {
-      border-color: #42d9ff;
-    }
-
-    .category-card h3 {
-      margin-bottom: 15px;
-      font-size: 24px;
-      color: #42d9ff;
-    }
-
-    .category-card p {
-      color: #9ca3af;
-      line-height: 1.7;
-    }
-
-    .ai-section {
-      max-width: 1200px;
-      margin: auto;
-      padding: 80px 20px;
-    }
-
-    .ai-box {
-      background: linear-gradient(135deg,#42d9ff,#2563eb);
-      color: black;
-      border-radius: 40px;
-      padding: 60px;
-    }
-
-    .ai-box h2 {
-      font-size: 52px;
-      margin-bottom: 20px;
-    }
-
-    .ai-box p {
-      font-size: 18px;
-      line-height: 1.8;
-      margin-bottom: 35px;
-      max-width: 800px;
-    }
-
-    .chat-container {
-      margin-top: 40px;
-      background: rgba(255,255,255,0.15);
-      padding: 25px;
-      border-radius: 28px;
-      backdrop-filter: blur(12px);
-    }
-
-    .chat-box {
-      height: 320px;
-      overflow-y: auto;
-      background: rgba(0,0,0,0.15);
-      border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .bot-message,
-    .user-message {
-      padding: 14px 18px;
-      border-radius: 18px;
-      margin-bottom: 15px;
-      line-height: 1.6;
-      max-width: 85%;
-    }
-
-    .bot-message {
-      background: white;
-      color: black;
-    }
-
-    .user-message {
-      background: #07111f;
-      color: white;
-      margin-left: auto;
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-
-    .chat-input-area {
-      display: flex;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    .chat-input-area input {
-      flex: 1;
-      min-width: 250px;
-      padding: 16px;
-      border-radius: 16px;
-      border: none;
-      outline: none;
-      font-size: 16px;
-      background: rgba(255,255,255,0.95);
-    }
-
-    footer {
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding: 40px 20px;
-      text-align: center;
-      color: #9ca3af;
-    }
-
-    footer h3 {
-      color: #42d9ff;
-      margin-bottom: 15px;
-      font-size: 32px;
-    }
-
-    @media(max-width:768px){
-      .hero h1 {
-        font-size: 44px;
-      }
-
-      nav ul {
-        display: none;
-      }
-
-      .ai-box {
-        padding: 35px;
-      }
-
-      .ai-box h2 {
-        font-size: 38px;
-      }
-    }
-  </style>
+/* Grid 2 col */
+.an-2col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
+@media(max-width:500px){
+  .stat-cards { grid-template-columns:repeat(2,1fr); }
+  .an-2col { grid-template-columns:1fr; }
+  .donut-wrap { flex-direction:column; }
+}
+</style>
 </head>
-<body>
+<body class="w3-theme-l5">
 
-<header>
-  <nav>
-    <div class="logo">Khmer Engineering Hub</div>
-
-    <ul>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#categories">Categories</a></li>
-      <li><a href="#ai">AI Tools</a></li>
-      <li><a href="#footer">About</a></li>
-    </ul>
-
-    <button class="btn" id="loginBtn">Login</button>
-  </nav>
-</header>
-
-<section class="hero">
-  <div>
-    <h1>
-      Professional <span>Engineering Learning</span> Platform
-    </h1>
-
-    <p>
-      Khmer Engineering Hub helps Cambodian students learn Electrical, Mechanical, Civil, Simulation, Physics, and AI engineering tools with modern calculators and digital resources.
-    </p>
-
-    <div class="hero-buttons">
-      <button class="btn">Explore Platform</button>
-      <button class="btn secondary-btn">Watch Demo</button>
+<!-- ======== AUTH OVERLAY ======== -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="auth-logo">Bio<span>Media</span></div>
+    <div class="auth-subtitle">Have a nice day &amp; 🐲</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchTab('register')">Register</button>
     </div>
+    <div id="login-form" class="auth-form active">
+      <div class="auth-error" id="login-error"></div>
+      <input class="auth-input" type="text" id="login-username" placeholder="Username or Email">
+      <input class="auth-input" type="password" id="login-password" placeholder="Password">
+      <button class="auth-btn" onclick="doLogin()"><i class="fa fa-sign-in"></i>&nbsp; LOGIN</button>
+      <div class="demo-hint">Demo: username <strong>admin</strong> &nbsp;|&nbsp; password <strong>1234</strong></div>
+    </div>
+    <div id="register-form" class="auth-form">
+      <div class="auth-error" id="register-error"></div>
+      <input class="auth-input" type="text" id="reg-name" placeholder="Full Name">
+      <input class="auth-input" type="text" id="reg-username" placeholder="Username">
+      <input class="auth-input" type="email" id="reg-email" placeholder="Email Address">
+      <input class="auth-input" type="password" id="reg-password" placeholder="Password">
+      <input class="auth-input" type="password" id="reg-confirm" placeholder="Confirm Password">
+      <button class="auth-btn" onclick="doRegister()"><i class="fa fa-user-plus"></i>&nbsp; CREATE ACCOUNT</button>
+    </div>
+    <div class="auth-footer">BioMedia &copy; 2026 &mdash; Operated by Rotha</div>
   </div>
+</div>
 
-  <div class="dashboard">
-    <div class="search-box">
-      🔍 Search formulas, reports, tutorials...
+<!-- ======== UPLOAD MODAL ======== -->
+<div id="upload-modal">
+  <div class="upload-modal-box">
+    <button class="umodal-close" onclick="closeUploadModal()"><i class="fa fa-times"></i></button>
+    <h3><i class="fa fa-film" style="color:#26a69a;"></i> Video Details</h3>
+    <label class="form-label">Video Title *</label>
+    <input class="form-input" type="text" id="vt-title" placeholder="Enter a title for your video">
+    <label class="form-label">Description</label>
+    <textarea class="form-input" id="vt-desc" rows="2" placeholder="What is this video about?" style="resize:none;"></textarea>
+    <label class="form-label">Visibility</label>
+    <div class="privacy-row">
+      <button class="privacy-btn selected" id="pb-public" onclick="selectPrivacy('public')">
+        <i class="fa fa-globe"></i> Public
+        <span style="font-size:0.65rem;opacity:0.7;">Everyone can see</span>
+      </button>
+      <button class="privacy-btn" id="pb-unlisted" onclick="selectPrivacy('unlisted')">
+        <i class="fa fa-link"></i> Unlisted
+        <span style="font-size:0.65rem;opacity:0.7;">Link only</span>
+      </button>
+      <button class="privacy-btn" id="pb-private" onclick="selectPrivacy('private')">
+        <i class="fa fa-lock"></i> Private
+        <span style="font-size:0.65rem;opacity:0.7;">Only you</span>
+      </button>
     </div>
+    <button class="umodal-save-btn" onclick="saveVideoDetails()"><i class="fa fa-upload"></i>&nbsp; Upload Video</button>
+  </div>
+</div>
 
-    <div class="stats">
-      <div class="stat-card">
-        <h3>40+</h3>
-        <p>Calculators</p>
+<!-- ======== EDIT MODAL ======== -->
+<div id="edit-modal">
+  <div class="upload-modal-box">
+    <button class="umodal-close" onclick="closeEditModal()"><i class="fa fa-times"></i></button>
+    <h3><i class="fa fa-pencil" style="color:#26a69a;"></i> Edit Video</h3>
+    <label class="form-label">Video Title *</label>
+    <input class="form-input" type="text" id="edit-title" placeholder="Enter a title">
+    <label class="form-label">Description</label>
+    <textarea class="form-input" id="edit-desc" rows="2" style="resize:none;"></textarea>
+    <label class="form-label">Visibility</label>
+    <div class="privacy-row">
+      <button class="privacy-btn" id="epb-public" onclick="selectEditPrivacy('public')">
+        <i class="fa fa-globe"></i> Public
+        <span style="font-size:0.65rem;opacity:0.7;">Everyone can see</span>
+      </button>
+      <button class="privacy-btn" id="epb-unlisted" onclick="selectEditPrivacy('unlisted')">
+        <i class="fa fa-link"></i> Unlisted
+        <span style="font-size:0.65rem;opacity:0.7;">Link only</span>
+      </button>
+      <button class="privacy-btn" id="epb-private" onclick="selectEditPrivacy('private')">
+        <i class="fa fa-lock"></i> Private
+        <span style="font-size:0.65rem;opacity:0.7;">Only you</span>
+      </button>
+    </div>
+    <button class="umodal-save-btn" onclick="saveEditDetails()"><i class="fa fa-save"></i>&nbsp; Save Changes</button>
+  </div>
+</div>
+
+<!-- ======== VIDEO PLAYER MODAL ======== -->
+<div id="video-modal">
+  <div class="modal-top-bar">
+    <div class="modal-video-title-text" id="modal-video-title">—</div>
+    <button class="modal-close-btn" onclick="closeVideoModal()"><i class="fa fa-times"></i></button>
+  </div>
+  <video id="modal-video" controls autoplay></video>
+  <div class="modal-meta-bar">
+    <span><i class="fa fa-eye"></i> <span id="modal-views">0</span> views</span>
+    <span id="modal-privacy-pill"></span>
+    <span style="margin-left:auto;opacity:0.5;font-size:0.75rem;" id="modal-desc-text"></span>
+  </div>
+</div>
+
+<!-- ======== ANALYTICS MODAL ======== -->
+<div id="analytics-modal">
+  <div class="analytics-box">
+    <button class="analytics-close" onclick="closeAnalytics()"><i class="fa fa-times"></i></button>
+    <h3><i class="fa fa-bar-chart" style="color:#26a69a;"></i> Content Analytics &mdash; Privacy Report</h3>
+
+    <!-- Stat cards -->
+    <div class="stat-cards" id="an-stat-cards">
+      <div class="stat-card sc-total">
+        <div class="sc-label">Total</div>
+        <div class="sc-val" id="an-total">0</div>
+        <div class="sc-sub">videos</div>
       </div>
-
-      <div class="stat-card">
-        <h3>120+</h3>
-        <p>Engineering Notes</p>
+      <div class="stat-card sc-public">
+        <div class="sc-label"><i class="fa fa-globe"></i> Public</div>
+        <div class="sc-val" id="an-pub">0</div>
+        <div class="sc-sub" id="an-pub-pct">0%</div>
       </div>
-
-      <div class="stat-card">
-        <h3>AI</h3>
-        <p>Engineering Assistant</p>
+      <div class="stat-card sc-private">
+        <div class="sc-label"><i class="fa fa-lock"></i> Private</div>
+        <div class="sc-val" id="an-priv">0</div>
+        <div class="sc-sub" id="an-priv-pct">0%</div>
       </div>
-
-      <div class="stat-card">
-        <h3>Secure</h3>
-        <p>Protected Platform</p>
+      <div class="stat-card sc-unlisted">
+        <div class="sc-label"><i class="fa fa-link"></i> Unlisted</div>
+        <div class="sc-val" id="an-unlist">0</div>
+        <div class="sc-sub" id="an-unlist-pct">0%</div>
       </div>
     </div>
-  </div>
-</section>
 
-<section class="feature-section" id="features">
-  <div class="section-title">
-    <h2>Professional Features</h2>
-    <p>
-      Modern engineering tools and secure educational systems designed for university students.
-    </p>
-  </div>
-
-  <div class="feature-grid">
-    <div class="feature-card">
-      <div class="feature-icon">🧮</div>
-      <h3>Engineering Calculators</h3>
-      <p>Power calculation, voltage drop, cable sizing, fluid calculations, and more.</p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">📘</div>
-      <h3>Digital Notes</h3>
-      <p>Khmer and English engineering documents, reports, and tutorials.</p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">🤖</div>
-      <h3>AI Assistant</h3>
-      <p>AI-powered formula solving, assignment help, and report generation.</p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">🛡️</div>
-      <h3>Secure Platform</h3>
-      <p>Secure login system, HTTPS-ready, and protected user authentication.</p>
-    </div>
-  </div>
-</section>
-
-<section class="feature-section categories" id="categories">
-  <div class="section-title">
-    <h2>Engineering Categories</h2>
-    <p>
-      Access multiple engineering disciplines in one professional platform.
-    </p>
-  </div>
-
-  <div class="category-grid">
-    <div class="category-card">
-      <h3>Electrical Engineering</h3>
-      <p>Load current calculations, DB systems, lighting design, and electrical protection.</p>
-    </div>
-
-    <div class="category-card">
-      <h3>Mechanical Engineering</h3>
-      <p>Mechanics, force systems, machine design, and CAD learning resources.</p>
-    </div>
-
-    <div class="category-card">
-      <h3>Civil Engineering</h3>
-      <p>Structure analysis, concrete calculations, and engineering drawing tutorials.</p>
-    </div>
-  </div>
-</section>
-
-<section class="ai-section" id="ai">
-  <div class="ai-box">
-    <h2>AI Engineering Assistant</h2>
-
-    <p>
-      Chat with AI to solve engineering formulas, explain assignments, generate reports, and answer technical questions.
-    </p>
-
-    <div class="chat-container">
-      <div class="chat-box" id="chatBox">
-        <div class="bot-message">
-          🤖 Hello! I am your Engineering AI Assistant. Ask me about Electrical, Mechanical, Civil, Physics, or Simulation.
+    <!-- Donut + Bar side by side -->
+    <div class="an-2col">
+      <!-- Donut -->
+      <div class="an-section">
+        <div class="an-section-title"><i class="fa fa-pie-chart"></i> Distribution</div>
+        <div class="donut-wrap">
+          <canvas id="donut-chart" width="110" height="110" style="flex-shrink:0;"></canvas>
+          <div class="donut-legend" id="donut-legend"></div>
         </div>
       </div>
 
-      <div class="chat-input-area">
-        <input
-          type="text"
-          id="userInput"
-          placeholder="Ask engineering questions..."
-          maxlength="300"
-        />
-
-        <button class="btn" onclick="sendMessage()">
-          Send
-        </button>
+      <!-- Bar breakdown -->
+      <div class="an-section">
+        <div class="an-section-title"><i class="fa fa-signal"></i> Privacy Breakdown</div>
+        <div id="privacy-bars">
+          <div class="an-empty" style="padding:8px 0;">
+            <i class="fa fa-film"></i>
+            <p>No videos uploaded yet</p>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</section>
 
-<footer id="footer">
-  <h3>Khmer Engineering Hub</h3>
-  <p>Professional Engineering Learning Platform for Cambodian Students</p>
+    <!-- Views leaderboard -->
+    <div class="an-section">
+      <div class="an-section-title"><i class="fa fa-trophy"></i> Top Videos by Views</div>
+      <div id="views-leaderboard">
+        <div class="an-empty"><i class="fa fa-eye"></i><p>Play videos to track views</p></div>
+      </div>
+    </div>
+
+    <!-- Locked / Restricted videos list -->
+    <div class="an-section">
+      <div class="an-section-title"><i class="fa fa-lock"></i> Locked &amp; Restricted Videos</div>
+      <div id="locked-video-list">
+        <div class="an-empty"><i class="fa fa-check-circle"></i><p>No private or unlisted videos</p></div>
+      </div>
+    </div>
+
+    <!-- Views by privacy type -->
+    <div class="an-section">
+      <div class="an-section-title"><i class="fa fa-eye"></i> Views by Privacy Type</div>
+      <div id="views-by-privacy">
+        <div class="an-empty"><i class="fa fa-bar-chart"></i><p>No view data yet</p></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======== MAIN SITE ======== -->
+<div id="main-site">
+
+<div class="w3-top">
+  <div class="w3-bar w3-theme-d2 w3-left-align w3-large">
+    <a class="w3-bar-item w3-button w3-hide-medium w3-hide-large w3-right w3-padding-large w3-hover-white w3-large w3-theme-d2" href="javascript:void(0);" onclick="openNav()"><i class="fa fa-bars"></i></a>
+    <a href="#" class="w3-bar-item w3-button w3-padding-large w3-theme-d4"><i class="fa fa-home w3-margin-right"></i>BioMedia</a>
+    <a href="#" class="w3-bar-item w3-button w3-hide-small w3-padding-large w3-hover-white"><i class="fa fa-globe"></i></a>
+    <a href="#" class="w3-bar-item w3-button w3-hide-small w3-padding-large w3-hover-white"><i class="fa fa-user"></i></a>
+    <a href="#" class="w3-bar-item w3-button w3-hide-small w3-padding-large w3-hover-white"><i class="fa fa-envelope"></i></a>
+    <div class="w3-dropdown-hover w3-hide-small">
+      <button class="w3-button w3-padding-large"><i class="fa fa-bell"></i><span class="w3-badge w3-right w3-small w3-green">3</span></button>
+      <div class="w3-dropdown-content w3-card-4 w3-bar-block" style="width:300px">
+        <a href="#" class="w3-bar-item w3-button">One new friend request</a>
+        <a href="#" class="w3-bar-item w3-button">John Doe posted on your wall</a>
+        <a href="#" class="w3-bar-item w3-button">Jane likes your post</a>
+      </div>
+    </div>
+    <a href="#" onclick="doLogout()" class="w3-bar-item w3-button w3-hide-small w3-right w3-padding-large w3-hover-white">
+      <i class="fa fa-sign-out"></i> <span id="nav-username" style="margin-left:4px;"></span>
+    </a>
+  </div>
+</div>
+<div id="navDemo" class="w3-bar-block w3-theme-d2 w3-hide w3-hide-large w3-hide-medium w3-large">
+  <a href="#" class="w3-bar-item w3-button w3-padding-large">Home</a>
+  <a href="#" onclick="doLogout()" class="w3-bar-item w3-button w3-padding-large"><i class="fa fa-sign-out"></i> Logout</a>
+</div>
+
+<div class="w3-container w3-content" style="max-width:1400px;margin-top:80px">
+  <div class="w3-row">
+
+    <!-- LEFT -->
+    <div class="w3-col m3">
+      <div class="w3-card w3-round w3-white">
+        <div class="w3-container">
+          <h4 class="w3-center">My Profile</h4>
+          <p class="w3-center"><i class="fa fa-user-circle w3-text-theme" style="font-size:80px;"></i></p>
+          <hr>
+          <p><i class="fa fa-pencil fa-fw w3-margin-right w3-text-theme"></i> Designer, <span id="profile-name">Rotha</span></p>
+          <p><i class="fa fa-home fa-fw w3-margin-right w3-text-theme"></i> Phnom Penh, KH</p>
+          <p><i class="fa fa-birthday-cake fa-fw w3-margin-right w3-text-theme"></i> January 17</p>
+        </div>
+      </div>
+      <br>
+
+      <div class="w3-card w3-round">
+        <div class="w3-white">
+          <button onclick="toggleAcc('acc1','abtn1')" id="abtn1" class="w3-button w3-block w3-theme-l1 w3-left-align"><i class="fa fa-circle-o-notch fa-fw w3-margin-right"></i>University</button>
+          <div id="acc1" class="w3-hide w3-container">
+
+             <p>
+                <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-pencil"></i> Years 1</button> Click here for more
+             </p>
+             <p>
+                <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-pencil"></i> Years 2</button>
+             </p>
+             <p>
+                <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-pencil"></i> Years 3</button>
+             </p>
+             <p>
+                <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-pencil"></i> Years 4</button>
+             </p>
+             <p>
+                <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-pencil"></i> Years 5</button>
+             </p>
+          
+          </div>
+
+          <button onclick="toggleAcc('acc2','abtn2')" id="abtn2" class="w3-button w3-block w3-theme-l1 w3-left-align"><i class="fa fa-calendar-check-o fa-fw w3-margin-right"></i>My Events</button>
+          <div id="acc2" class="w3-hide w3-container"><p>        <i class='fas fa-award' style='font-size:24px'></i>    Some other text..</p></div>
+
+          <button onclick="toggleAcc('acc3','abtn3')" id="abtn3" class="w3-button w3-block w3-theme-l1 w3-left-align"><i class="fa fa-graduation-cap fa-fw w3-margin-right"></i>Courses</button>
+          <div id="acc3" class="w3-hide w3-container"><p>Course list here..</p></div>
+
+          <!-- CONTENTS -->
+          <button onclick="toggleAcc('acc4','abtn4')" id="abtn4" class="w3-button w3-block w3-theme-l1 w3-left-align">
+            <i class="fa fa-film fa-fw w3-margin-right"></i>Contents
+            <span id="vcnt-badge" class="w3-badge w3-right w3-small w3-teal" style="display:none;margin-top:2px;">0</span>
+          </button>
+          <div id="acc4" class="w3-hide w3-container" style="padding:10px 10px 14px;">
+
+            <!-- Upload zone -->
+            <div class="upload-zone" id="upload-zone"
+                 onclick="document.getElementById('video-file-input').click()"
+                 ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+              <i class="fa fa-cloud-upload"></i>
+              <strong>Upload Video</strong><br>
+              <span style="font-size:0.72rem;">Click or drag &amp; drop — MP4, WebM, MOV</span>
+            </div>
+            <input type="file" id="video-file-input" accept="video/*" multiple onchange="handleVideoUpload(this.files)">
+
+            <!-- Analytics button -->
+            <button class="analytics-trigger" onclick="openAnalytics()">
+              <i class="fa fa-bar-chart"></i> View Privacy Analytics
+            </button>
+
+            <!-- Filter chips -->
+            <div class="filter-row" id="filter-row" style="display:none;">
+              <button class="filter-chip active" onclick="setFilter('all',this)">All</button>
+              <button class="filter-chip" onclick="setFilter('public',this)"><i class="fa fa-globe"></i> Public</button>
+              <button class="filter-chip" onclick="setFilter('unlisted',this)"><i class="fa fa-link"></i> Unlisted</button>
+              <button class="filter-chip" onclick="setFilter('private',this)"><i class="fa fa-lock"></i> Private</button>
+            </div>
+
+            <div class="video-grid" id="video-grid">
+              <div class="no-videos-msg" id="no-videos-msg">
+                <i class="fa fa-video-camera"></i>No videos yet
+              </div>
+            </div>
+
+            
+
+          </div>
+        </div>
+      </div>
+      <br>
+
+      <div class="w3-card w3-round w3-white w3-hide-small">
+        <div class="w3-container">
+          <p>Interests</p>
+          <p>
+            <span class="w3-tag w3-small w3-theme-d5">News</span>
+            <span class="w3-tag w3-small w3-theme-d4">W3Schools</span>
+            <span class="w3-tag w3-small w3-theme-d3">Labels</span>
+            <span class="w3-tag w3-small w3-theme-d2">Games</span>
+            <span class="w3-tag w3-small w3-theme-d1">Friends</span>
+            <span class="w3-tag w3-small w3-theme">Art</span>
+            <span class="w3-tag w3-small w3-theme-l1">Food</span>
+            <span class="w3-tag w3-small w3-theme-l2">Design</span>
+            <span class="w3-tag w3-small w3-theme-l3">Photos</span>
+            <span class="w3-tag w3-small w3-theme-l4">Videos</span>
+          </p>
+        </div>
+      </div>
+      <br>
+
+      <div class="w3-container w3-display-container w3-round w3-theme-l4 w3-border w3-theme-border w3-margin-bottom w3-hide-small">
+        <span onclick="this.parentElement.style.display='none'" class="w3-button w3-theme-l3 w3-display-topright"><i class="fa fa-remove"></i></span>
+        <p><strong>Hey!</strong></p>
+        <p>People are looking at your profile.</p>
+      </div>
+    </div>
+
+    <!-- MIDDLE -->
+    <div class="w3-col m7">
+      <div class="w3-row-padding">
+        <div class="w3-col m12">
+          <div class="w3-card w3-round w3-white">
+            <div class="w3-container w3-padding">
+              <h6 class="w3-opacity">Welcome to BioMedia</h6>
+              <p contenteditable="true" class="w3-border w3-padding">Come here</p>
+              <button type="button" class="w3-button w3-theme"><i class="fa fa-pencil"></i>  Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      #000
+      <div class="w3-container w3-card w3-white w3-round w3-margin"><br>
+        <img src="c:\Users\lec\Pictures\Screenshots\Screenshot 2026-05-07 160133.png" alt="Avatar" class="w3-left w3-circle w3-margin-right" style="width:60px">
+        <span class="w3-right w3-opacity">1 min</span>
+        <h4>Mr Rotha Jr</h4><br>
+        <hr class="w3-clear">
+        <p>Enjoy your day and make every moment count. 🌞✨ Wishing everyone happiness, peace, and lots of smiles today!</p>
+        <div class="w3-row-padding" style="margin:0 -16px">
+          <div class="w3-half"><img src="c:\Users\LEC\Downloads\6332188843230040395.jpg" style="width:100%" class="w3-margin-bottom"></div>
+          <div class="w3-half"><img src="c:\Users\LEC\Downloads\6332188843230040395.jpg" style="width:100%" class="w3-margin-bottom"></div>
+        </div>
+        <button type="button" class="w3-button w3-theme-d1 w3-margin-bottom"><i class="fa fa-thumbs-up"></i>  Like</button>
+        <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-comment"></i>  Comment</button>
+        <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-share"></i>  Share</button>
+      </div>
+      #001
+      <div class="w3-container w3-card w3-white w3-round w3-margin"><br>
+        <img src="/w3images/avatar5.png" alt="Avatar" class="w3-left w3-circle w3-margin-right" style="width:60px">
+        <span class="w3-right w3-opacity">16 min</span>
+        <h4>Rotha2</h4><br>
+        <hr class="w3-clear">
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore.</p>
+        <button type="button" class="w3-button w3-theme-d1 w3-margin-bottom"><i class="fa fa-thumbs-up"></i>  Like</button>
+        <button type="button" class="w3-button w3-theme-d2 w3-margin-bottom"><i class="fa fa-comment"></i>  Comment</button>
+      </div>
+      #002
+      <div class="w3-container w3-card w3-white w3-round w3-margin"><br>
+           <video width="400" controls>
+              <source src="mov_bbb.mp4" type="video/mp4">
+              <source src="c:\Users\LEC\Videos\Hackathon.mp4" type="video/ogg">
+                Your browser does not support HTML video.
+            </video>
+            <video width="400" controls>
+                    <source src="c:\Users\LEC\Downloads\ផ្កាយដួងចិត្ត - Khmer Old Song (480p, h264).mp4" type="video/mp4">
+                    <source src="c:\Users\LEC\Videos\Hackathon.mp4" type="video/ogg">
+                    Your browser does not support HTML video.       
+           </video>
+
+      </div>
+      #003
+      <div class="w3-container w3-card w3-white w3-round w3-margin"><br>
+           <video width="300" controls>
+              <source src="c:\Users\LEC\Downloads\ទ្រព្យគាប់ចិន្តា (2024 Remaster) - Sinn Sisamouth (360p, h264).mp4" type="video/mp4">
+              <source src="c:\Users\LEC\Videos\Hackathon.mp4" type="video/ogg">
+                Your browser does not support HTML video.
+            </video>
+             <video width="300" controls>
+                <source src="c:\Users\LEC\Downloads\ផាត់ជាយបណ្តូលចិត្ត - សុីន_ សុីសាមុត I Video Animation - Kimboeun Official (240p, h264).mp4" type="video/mp4">
+                <source src="c:\Users\LEC\Videos\Hackathon.mp4" type="video/ogg">
+                                  Your browser does not support HTML video.
+             </video>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="w3-col m2">
+      <div class="w3-card w3-round w3-white w3-center">
+        <div class="w3-container">
+          <p>Upcoming Events:</p>
+          <img src="c:\Users\lec\Pictures\Screenshots\Screenshot 2026-05-07 160756.png" alt="Forest" style="width:100%;">
+          <p><strong>Holiday</strong></p>
+          <p>Friday 15:00</p>
+          <p><button class="w3-button w3-block w3-theme-l4">Info</button></p>
+        </div>
+
+        <div class="w3-container">
+          <p>Childwood</p>
+          <img src="c:\Users\LEC\Pictures\Screenshots\Screenshot 2026-05-07 161429.png" alt="Forest" style="width:100%;">
+          <p><strong>WAS YOUNG</strong></p>
+          <p>Every time</p>
+          <p><button class="w3-button w3-block w3-theme-l4">Info</button></p>
+        </div>
+
+        <div class="w3-container">
+          <p>Childwood</p>
+          <img src="c:\Users\LEC\Pictures\Screenshots\Screenshot 2026-05-07 162458.png" alt="Forest" style="width:100%;">
+          <p><strong>WAS YOUNG</strong></p>
+          <p>Rice field</p>
+          <p><button class="w3-button w3-block w3-theme-l4">Info</button></p>
+        </div>
+
+      </div>
+      <br>
+      <div class="w3-card w3-round w3-white w3-center">
+        <div class="w3-container">
+          <p>Friend Request</p>
+          <img src="c:\Users\LEC\Pictures\Screenshots\Screenshot 2026-05-07 163109.png" alt="Avatar" style="width:50%"><br>
+          <span>Future Calling</span>
+          <div class="w3-row w3-opacity">
+            <div class="w3-half"><button class="w3-button w3-block w3-green w3-section"><i class="fa fa-check"></i></button></div>
+            <div class="w3-half"><button class="w3-button w3-block w3-red w3-section"><i class="fa fa-remove"></i></button></div>
+          </div>
+        </div>
+      </div>
+      <br>
+      <div class="w3-card w3-round w3-white w3-padding-16 w3-center"><p>ADS</p></div>
+      <br>
+      <div class="w3-card w3-round w3-white w3-padding-32 w3-center"><i class="fa fa-bug w3-xxlarge"></i></div>
+    </div>
+
+  </div>
+</div>
+<br>
+<footer class="w3-container w3-theme-d3 w3-padding-16"><h5>Footer</h5></footer>
+<footer class="w3-container w3-theme-d5">
+  <p>Operated by <a href="file:///D:/Ai/Website/Personal%20Imfor.html" target="_blank">Rotha CopyRight 💎</a></p>
 </footer>
+</div><!-- end main-site -->
 
 <script>
-  // Simple secure UI interaction
-  document.getElementById('loginBtn').addEventListener('click', () => {
-    alert('Secure Login System Coming Soon');
+// ===== AUTH =====
+var users=[{username:"admin",password:"1234",name:"Rotha"}];
+var currentUser=null;
+(function(){var s=sessionStorage.getItem("biomedia_user");if(s){currentUser=JSON.parse(s);showMainSite();}})();
+
+function switchTab(tab){
+  ["login","register"].forEach(function(t){document.getElementById(t+"-form").classList.remove("active");document.getElementById(t+"-error").textContent="";});
+  document.querySelectorAll(".auth-tab").forEach(function(b,i){b.classList.toggle("active",tab==="login"?i===0:i===1);});
+  document.getElementById(tab+"-form").classList.add("active");
+}
+function doLogin(){
+  var u=document.getElementById("login-username").value.trim(),p=document.getElementById("login-password").value,err=document.getElementById("login-error");
+  if(!u||!p){err.textContent="Please enter username and password.";return;}
+  var user=users.find(function(x){return(x.username===u||x.email===u)&&x.password===p;});
+  if(!user){err.textContent="Incorrect username or password.";return;}
+  currentUser=user;sessionStorage.setItem("biomedia_user",JSON.stringify(user));showMainSite();
+}
+function doRegister(){
+  var name=document.getElementById("reg-name").value.trim(),username=document.getElementById("reg-username").value.trim(),email=document.getElementById("reg-email").value.trim(),pw=document.getElementById("reg-password").value,cf=document.getElementById("reg-confirm").value,err=document.getElementById("register-error");
+  if(!name||!username||!email||!pw||!cf){err.textContent="Please fill in all fields.";return;}
+  if(pw!==cf){err.textContent="Passwords do not match.";return;}
+  if(pw.length<4){err.textContent="Min 4 characters for password.";return;}
+  if(users.find(function(u){return u.username===username||u.email===email;})){err.textContent="Username or email already exists.";return;}
+  var nu={username:username,email:email,password:pw,name:name};users.push(nu);currentUser=nu;
+  sessionStorage.setItem("biomedia_user",JSON.stringify(nu));showMainSite();
+}
+function showMainSite(){
+  document.getElementById("auth-overlay").style.display="none";
+  document.getElementById("main-site").style.display="block";
+  if(currentUser){document.getElementById("nav-username").textContent=currentUser.name||currentUser.username;document.getElementById("profile-name").textContent=currentUser.name||currentUser.username;}
+}
+function doLogout(){
+  sessionStorage.removeItem("biomedia_user");currentUser=null;
+  document.getElementById("auth-overlay").style.display="flex";
+  document.getElementById("main-site").style.display="none";
+  document.getElementById("login-username").value="";document.getElementById("login-password").value="";document.getElementById("login-error").textContent="";
+}
+
+// ===== ACCORDION =====
+function toggleAcc(id,btnId){
+  var x=document.getElementById(id),b=document.getElementById(btnId);
+  var s=x.classList.contains("w3-show");
+  x.classList.toggle("w3-show",!s);
+  if(b)b.style.background=s?"":"#b0bec5";
+}
+function openNav(){document.getElementById("navDemo").classList.toggle("w3-show");}
+
+// ===== VIDEO DATA =====
+var videos=[];
+var pendingFiles=[];
+var currentPrivacy="public";
+var currentFilter="all";
+var editingIdx=-1;
+var editPrivacy="public";
+
+// ===== UPLOAD FLOW =====
+function handleVideoUpload(files){
+  if(!files||!files.length)return;
+  pendingFiles=Array.from(files).filter(function(f){return f.type.startsWith("video/");});
+  if(!pendingFiles.length)return;
+  document.getElementById("vt-title").value=pendingFiles[0].name.replace(/\.[^.]+$/,"");
+  document.getElementById("vt-desc").value="";
+  currentPrivacy="public";
+  updatePrivacyBtns("public",["pb-public","pb-unlisted","pb-private"],["selected","selected-unlisted","selected-private"]);
+  document.getElementById("upload-modal").classList.add("open");
+  document.getElementById("video-file-input").value="";
+}
+function selectPrivacy(p){currentPrivacy=p;updatePrivacyBtns(p,["pb-public","pb-unlisted","pb-private"],["selected","selected-unlisted","selected-private"]);}
+function updatePrivacyBtns(selected,ids,classes){
+  ids.forEach(function(id,i){
+    var b=document.getElementById(id);b.className="privacy-btn";
+    if((selected==="public"&&i===0)||(selected==="unlisted"&&i===1)||(selected==="private"&&i===2))b.className+=" "+classes[i];
   });
-
-  // Basic client-side protection example
-  document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
+}
+function closeUploadModal(){document.getElementById("upload-modal").classList.remove("open");pendingFiles=[];}
+function saveVideoDetails(){
+  var title=document.getElementById("vt-title").value.trim();
+  if(!title){document.getElementById("vt-title").style.borderColor="#e53935";document.getElementById("vt-title").focus();return;}
+  document.getElementById("vt-title").style.borderColor="";
+  pendingFiles.forEach(function(f,i){
+    var usedTitle=pendingFiles.length===1?title:title+(pendingFiles.length>1?" ("+(i+1)+")":"");
+    videos.push({id:Date.now()+i,title:usedTitle,desc:document.getElementById("vt-desc").value.trim(),url:URL.createObjectURL(f),privacy:currentPrivacy,views:0,filename:f.name});
   });
+  closeUploadModal();renderVideos();
+  var acc=document.getElementById("acc4");
+  if(!acc.classList.contains("w3-show"))toggleAcc("acc4","abtn4");
+}
 
-  // AI Assistant Flow
-  async function sendMessage() {
-    const input = document.getElementById('userInput');
-    const chatBox = document.getElementById('chatBox');
+// ===== EDIT =====
+function openEditModal(e,idx){
+  e.stopPropagation();editingIdx=idx;var v=videos[idx];
+  document.getElementById("edit-title").value=v.title;
+  document.getElementById("edit-desc").value=v.desc||"";
+  editPrivacy=v.privacy;
+  updatePrivacyBtns(v.privacy,["epb-public","epb-unlisted","epb-private"],["selected","selected-unlisted","selected-private"]);
+  document.getElementById("edit-modal").classList.add("open");
+}
+function selectEditPrivacy(p){editPrivacy=p;updatePrivacyBtns(p,["epb-public","epb-unlisted","epb-private"],["selected","selected-unlisted","selected-private"]);}
+function closeEditModal(){document.getElementById("edit-modal").classList.remove("open");editingIdx=-1;}
+function saveEditDetails(){
+  var title=document.getElementById("edit-title").value.trim();
+  if(!title){document.getElementById("edit-title").style.borderColor="#e53935";document.getElementById("edit-title").focus();return;}
+  document.getElementById("edit-title").style.borderColor="";
+  if(editingIdx<0)return;
+  videos[editingIdx].title=title;videos[editingIdx].desc=document.getElementById("edit-desc").value.trim();videos[editingIdx].privacy=editPrivacy;
+  closeEditModal();renderVideos();
+}
 
-    const userText = input.value.trim();
+// ===== FILTER =====
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll(".filter-chip").forEach(function(c){c.classList.remove("active");});
+  btn.classList.add("active");renderVideos();
+}
 
-    if (!userText) return;
+// ===== RENDER =====
+function renderVideos(){
+  var grid=document.getElementById("video-grid");
+  var msg=document.getElementById("no-videos-msg");
+  var badge=document.getElementById("vcnt-badge");
+  var filterRow=document.getElementById("filter-row");
+  Array.from(grid.querySelectorAll(".video-thumb")).forEach(function(el){el.remove();});
+  var filtered=videos.filter(function(v){return currentFilter==="all"||v.privacy===currentFilter;});
+  badge.style.display=videos.length?"inline":"none";badge.textContent=videos.length;
+  filterRow.style.display=videos.length?"flex":"none";msg.style.display=filtered.length?"none":"block";
+  filtered.forEach(function(v,listIdx){
+    var idx=videos.indexOf(v);
+    var privIcon={public:"fa-globe",unlisted:"fa-link",private:"fa-lock"}[v.privacy];
+    var privLabel={public:"Public",unlisted:"Unlisted",private:"Private"}[v.privacy];
+    var pillCls={public:"pub",unlisted:"unlist",private:"priv"}[v.privacy];
+    var d=document.createElement("div");d.className="video-thumb";
+    d.innerHTML=
+      '<div class="vthumb-num">'+(listIdx+1)+'</div>'+
+      '<div class="vthumb-video-wrap">'+
+        '<video src="'+v.url+'" preload="metadata" muted playsinline></video>'+
+        '<div class="vplay-overlay"><i class="fa fa-play-circle"></i></div>'+
+        '<div class="vthumb-privacy '+pillCls+'"><i class="fa '+privIcon+'"></i> '+privLabel+'</div>'+
+      '</div>'+
+      '<div class="vthumb-info">'+
+        '<div class="vthumb-title">'+esc(v.title)+'</div>'+
+        '<div class="vthumb-meta"><i class="fa fa-eye"></i> '+fmtViews(v.views)+(v.desc?' &mdash; '+esc(v.desc.substring(0,28))+(v.desc.length>28?"...":""):"")+'</div>'+
+      '</div>'+
+      '<div class="vthumb-actions">'+
+        '<button class="vact-btn vact-edit" title="Edit"><i class="fa fa-pencil"></i></button>'+
+        '<button class="vact-btn vact-delete" title="Delete"><i class="fa fa-trash"></i></button>'+
+      '</div>';
+    d.querySelector(".vact-edit").addEventListener("click",function(e){openEditModal(e,idx);});
+    d.querySelector(".vact-delete").addEventListener("click",function(e){e.stopPropagation();deleteVideo(idx);});
+    d.addEventListener("click",function(e){if(e.target.closest(".vact-btn"))return;openVideoModal(idx);});
+    grid.appendChild(d);
+  });
+}
+function deleteVideo(idx){URL.revokeObjectURL(videos[idx].url);videos.splice(idx,1);renderVideos();}
+function fmtViews(n){if(n>=1000000)return(n/1000000).toFixed(1)+"M";if(n>=1000)return(n/1000).toFixed(1)+"K";return n+"";}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 
-    // Create user message
-    const userMessage = document.createElement('div');
-    userMessage.className = 'user-message';
-    userMessage.textContent = userText;
-    chatBox.appendChild(userMessage);
+// ===== DRAG & DROP =====
+function onDragOver(e){e.preventDefault();document.getElementById("upload-zone").classList.add("drag-over");}
+function onDragLeave(){document.getElementById("upload-zone").classList.remove("drag-over");}
+function onDrop(e){e.preventDefault();document.getElementById("upload-zone").classList.remove("drag-over");handleVideoUpload(e.dataTransfer.files);}
 
-    input.value = '';
+// ===== VIDEO MODAL =====
+function openVideoModal(idx){
+  var v=videos[idx];v.views++;renderVideos();
+  document.getElementById("modal-video-title").textContent=v.title;
+  document.getElementById("modal-views").textContent=fmtViews(v.views);
+  document.getElementById("modal-desc-text").textContent=v.desc||"";
+  var pillMap={
+    public:'<span class="privacy-pill pill-public"><i class="fa fa-globe"></i> Public</span>',
+    unlisted:'<span class="privacy-pill pill-unlisted"><i class="fa fa-link"></i> Unlisted</span>',
+    private:'<span class="privacy-pill pill-private"><i class="fa fa-lock"></i> Private</span>'
+  };
+  document.getElementById("modal-privacy-pill").innerHTML=pillMap[v.privacy]||"";
+  var vid=document.getElementById("modal-video");vid.src=v.url;
+  document.getElementById("video-modal").classList.add("open");vid.play();
+}
+function closeVideoModal(){
+  var vid=document.getElementById("modal-video");vid.pause();vid.src="";
+  document.getElementById("video-modal").classList.remove("open");
+}
+document.getElementById("video-modal").addEventListener("click",function(e){if(e.target===this)closeVideoModal();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeVideoModal();closeUploadModal();closeEditModal();closeAnalytics();}});
 
-    // Bot loading message
-    const loadingMessage = document.createElement('div');
-    loadingMessage.className = 'bot-message';
-    loadingMessage.textContent = '🤖 Thinking...';
-    chatBox.appendChild(loadingMessage);
+// ====================================================
+// ===== ANALYTICS ====================================
+// ====================================================
+var donutInstance=null;
 
-    chatBox.scrollTop = chatBox.scrollHeight;
+function openAnalytics(){
+  buildAnalytics();
+  document.getElementById("analytics-modal").classList.add("open");
+}
+function closeAnalytics(){
+  document.getElementById("analytics-modal").classList.remove("open");
+}
 
-    try {
-      // Replace with your AI API URL
-      const response = await fetch('https://your-api-url.com/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer YOUR_API_KEY'
-        },
-        body: JSON.stringify({
-          message: userText
-        })
-      });
+function buildAnalytics(){
+  var total=videos.length;
+  var pub=videos.filter(function(v){return v.privacy==="public";});
+  var priv=videos.filter(function(v){return v.privacy==="private";});
+  var unlist=videos.filter(function(v){return v.privacy==="unlisted";});
+  var pct=function(n){return total?Math.round(n/total*100)+"%":"0%";};
 
-      const data = await response.json();
+  // Stat cards
+  document.getElementById("an-total").textContent=total;
+  document.getElementById("an-pub").textContent=pub.length;
+  document.getElementById("an-pub-pct").textContent=pct(pub.length);
+  document.getElementById("an-priv").textContent=priv.length;
+  document.getElementById("an-priv-pct").textContent=pct(priv.length);
+  document.getElementById("an-unlist").textContent=unlist.length;
+  document.getElementById("an-unlist-pct").textContent=pct(unlist.length);
 
-      loadingMessage.textContent = '🤖 ' + (data.reply || 'No response from AI');
+  // Donut chart
+  buildDonut(pub.length, priv.length, unlist.length, total);
 
-    } catch (error) {
-      loadingMessage.textContent = '⚠️ AI server connection failed.';
-      console.error(error);
-    }
+  // Privacy bars
+  buildPrivacyBars(pub, priv, unlist, total);
 
-    chatBox.scrollTop = chatBox.scrollHeight;
+  // Locked video list
+  buildLockedList(priv, unlist);
+
+  // Views leaderboard
+  buildViewsLeaderboard();
+
+  // Views by privacy type
+  buildViewsByPrivacy(pub, priv, unlist);
+}
+
+function buildDonut(pubN, privN, unlistN, total){
+  var canvas=document.getElementById("donut-chart");
+  var legend=document.getElementById("donut-legend");
+
+  if(total===0){
+    var ctx=canvas.getContext("2d");
+    ctx.clearRect(0,0,110,110);
+    ctx.beginPath();ctx.arc(55,55,38,0,Math.PI*2);
+    ctx.strokeStyle="#eceff1";ctx.lineWidth=14;ctx.stroke();
+    legend.innerHTML='<div class="donut-legend-item" style="color:#b0bec5;font-size:0.74rem;">No data yet</div>';
+    return;
   }
 
-  // Enter key support
-  document.getElementById('userInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-      sendMessage();
-    }
+  var data=[pubN,privN,unlistN];
+  var colors=["#43a047","#e53935","#ffa726"];
+  var labels=["Public","Private","Unlisted"];
+  var total2=pubN+privN+unlistN;
+  var ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,110,110);
+
+  var startAngle=-Math.PI/2;
+  data.forEach(function(val,i){
+    if(!val)return;
+    var slice=(val/total2)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(55,55);
+    ctx.arc(55,55,42,startAngle,startAngle+slice);
+    ctx.closePath();
+    ctx.fillStyle=colors[i];
+    ctx.fill();
+    startAngle+=slice;
   });
+  // Inner hole
+  ctx.beginPath();ctx.arc(55,55,26,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+  // Center text
+  ctx.fillStyle="#37474f";ctx.font="bold 13px Open Sans";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(total2,55,55);
 
-  console.log('Khmer Engineering Hub Loaded Securely');
+  // Legend
+  legend.innerHTML="";
+  data.forEach(function(val,i){
+    if(!val)return;
+    var pct=Math.round(val/total2*100);
+    var item=document.createElement("div");item.className="donut-legend-item";
+    item.innerHTML='<span class="donut-dot" style="background:'+colors[i]+'"></span>'+
+      '<span style="color:#37474f;font-weight:600;">'+labels[i]+'</span>'+
+      '<span style="color:#90a4ae;margin-left:auto;">'+val+' ('+pct+'%)</span>';
+    legend.appendChild(item);
+  });
+}
+
+function buildPrivacyBars(pub, priv, unlist, total){
+  var el=document.getElementById("privacy-bars");
+  if(total===0){
+    el.innerHTML='<div class="an-empty" style="padding:8px 0;"><i class="fa fa-film"></i><p>No videos uploaded yet</p></div>';
+    return;
+  }
+  var groups=[
+    {label:"Public",icon:"fa-globe",cls:"pub",count:pub.length,color:"#43a047"},
+    {label:"Private",icon:"fa-lock",cls:"priv",count:priv.length,color:"#e53935"},
+    {label:"Unlisted",icon:"fa-link",cls:"unlist",count:unlist.length,color:"#ffa726"}
+  ];
+  el.innerHTML="";
+  groups.forEach(function(g){
+    var pct=total?Math.round(g.count/total*100):0;
+    var div=document.createElement("div");div.className="bar-group";
+    div.innerHTML=
+      '<div class="bar-label-row">'+
+        '<span class="bar-lname"><i class="fa '+g.icon+'" style="color:'+g.color+';"></i> '+g.label+'</span>'+
+        '<span class="bar-lcount">'+g.count+' video'+(g.count!==1?"s":"")+'  ('+pct+'%)</span>'+
+      '</div>'+
+      '<div class="bar-track"><div class="bar-fill '+g.cls+'" style="width:'+pct+'%"></div></div>';
+    el.appendChild(div);
+  });
+}
+
+function buildLockedList(priv, unlist){
+  var el=document.getElementById("locked-video-list");
+  var restricted=priv.concat(unlist);
+  if(!restricted.length){
+    el.innerHTML='<div class="an-empty"><i class="fa fa-check-circle"></i><p>No private or unlisted videos</p></div>';
+    return;
+  }
+  el.innerHTML="";
+  var wrap=document.createElement("div");wrap.className="priv-video-list";
+  restricted.forEach(function(v){
+    var isPriv=v.privacy==="private";
+    var item=document.createElement("div");
+    item.className="priv-video-item"+(isPriv?"":" unlist");
+    item.innerHTML=
+      '<div class="priv-icon '+(isPriv?"priv":"unlist")+'">'+
+        '<i class="fa '+(isPriv?"fa-lock":"fa-link")+'"></i>'+
+      '</div>'+
+      '<div class="priv-info">'+
+        '<div class="priv-title">'+esc(v.title)+'</div>'+
+        '<div class="priv-meta">'+(isPriv?'<span style="color:#e53935;">Private</span>':'<span style="color:#ffa726;">Unlisted</span>')+
+          (v.desc?' &mdash; '+esc(v.desc.substring(0,40))+(v.desc.length>40?"...":""):"")+'</div>'+
+      '</div>'+
+      '<div class="priv-views"><i class="fa fa-eye"></i> '+fmtViews(v.views)+'</div>';
+    wrap.appendChild(item);
+  });
+  el.appendChild(wrap);
+}
+
+function buildViewsLeaderboard(){
+  var el=document.getElementById("views-leaderboard");
+  if(!videos.length){
+    el.innerHTML='<div class="an-empty"><i class="fa fa-eye"></i><p>Play videos to track views</p></div>';
+    return;
+  }
+  var sorted=videos.slice().sort(function(a,b){return b.views-a.views;}).slice(0,6);
+  var maxViews=sorted[0].views||1;
+  el.innerHTML="";
+  var wrap=document.createElement("div");wrap.className="views-list";
+  sorted.forEach(function(v,i){
+    var pct=Math.round(v.views/maxViews*100);
+    var privColor={public:"#43a047",private:"#e53935",unlisted:"#ffa726"}[v.privacy];
+    var item=document.createElement("div");item.className="views-item";
+    item.innerHTML=
+      '<span class="rank-badge'+(i===0?" top":"")+'">'+( i===0?'<i class="fa fa-trophy"></i>':"#"+(i+1))+'</span>'+
+      '<span class="views-vtitle" title="'+esc(v.title)+'">'+esc(v.title)+'</span>'+
+      '<div class="views-bar-track" style="flex:1;"><div class="views-bar-fill" style="width:'+pct+'%;background:'+privColor+';"></div></div>'+
+      '<span class="views-count">'+fmtViews(v.views)+'</span>';
+    wrap.appendChild(item);
+  });
+  el.appendChild(wrap);
+}
+
+function buildViewsByPrivacy(pub, priv, unlist){
+  var el=document.getElementById("views-by-privacy");
+  if(!videos.length){
+    el.innerHTML='<div class="an-empty"><i class="fa fa-bar-chart"></i><p>No view data yet</p></div>';
+    return;
+  }
+  var sumViews=function(arr){return arr.reduce(function(s,v){return s+v.views;},0);};
+  var groups=[
+    {label:"Public",icon:"fa-globe",color:"#43a047",views:sumViews(pub),count:pub.length},
+    {label:"Private",icon:"fa-lock",color:"#e53935",views:sumViews(priv),count:priv.length},
+    {label:"Unlisted",icon:"fa-link",color:"#ffa726",views:sumViews(unlist),count:unlist.length}
+  ];
+  var maxV=Math.max.apply(null,groups.map(function(g){return g.views;}))||1;
+  el.innerHTML="";
+  var wrap=document.createElement("div");
+  groups.forEach(function(g){
+    var pct=Math.round(g.views/maxV*100);
+    var div=document.createElement("div");div.className="bar-group";
+    div.innerHTML=
+      '<div class="bar-label-row">'+
+        '<span class="bar-lname"><i class="fa '+g.icon+'" style="color:'+g.color+';"></i> '+g.label+'</span>'+
+        '<span class="bar-lcount">'+fmtViews(g.views)+' views / '+g.count+' videos</span>'+
+      '</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+g.color+';border-radius:6px;"></div></div>';
+    wrap.appendChild(div);
+  });
+  el.appendChild(wrap);
+}
+
+document.getElementById("analytics-modal").addEventListener("click",function(e){if(e.target===this)closeAnalytics();});
 </script>
-
 </body>
 </html>
